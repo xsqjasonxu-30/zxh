@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>zxh</title>
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* 防止页面出现奇怪的滚动条 */
+        }
+        .card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .photo {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        button:active {
+            background-color: #0056b3;
+        }
+        #message {
+            margin-top: 15px;
+            color: #888;
+            font-size: 14px;
+            min-height: 20px;
+            line-height: 1.5;
+        }
+
+        /* --- 优化的彩蛋容器与布局适配 --- */
+        #eggContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw; /* 严格等于屏幕宽度 */
+            height: 100vh; /* 严格等于屏幕高度 */
+            z-index: 9999;
+            display: none; 
+            background-color: rgba(0, 0, 0, 0.95); /* 深色背景让图片更突出 */
+            cursor: pointer;
+        }
+        
+        .spin-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* contain: 保证图片完整显示在屏幕内，不会被切断，完美适配各种手机比例 */
+            object-fit: contain; 
+            opacity: 0;
+            transform: scale(0) rotate(0deg);
+        }
+
+        /* photo3 的动画类（先执行） */
+        .animate-img3 {
+            animation: popSpin 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        /* photo2 的动画类（延迟 1.2 秒后执行） */
+        .animate-img2 {
+            animation: popSpin 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 1.2s;
+        }
+
+        /* 统一的旋转放大动画 */
+        @keyframes popSpin {
+            0% { transform: scale(0) rotate(-720deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img src="images/photo.jpg" alt="人物照片" class="photo">
+
+        <div class="input-group">
+            <label>请输入性别：</label>
+            <!-- 留空也能触发其他彩蛋 -->
+            <input type="text" id="genderInput" placeholder="男 / 女">
+        </div>
+
+        <div class="input-group">
+            <label>请输入名字：（首字母）</label>
+            <!-- 留空也能触发其他彩蛋 -->
+            <input type="text" id="nameInput" placeholder="请输入名字">
+        </div>
+
+        <button onclick="checkSecret()">确认提交</button>
+
+        <div id="message"></div>
+    </div>
+
+    <!-- 音频文件 -->
+    <audio id="audio1" src="audio/audio1.mp3"></audio>
+    <audio id="audio2" src="audio/audio2.mp3"></audio>
+    <audio id="audio3" src="audio/audio3.mp3"></audio>
+    <audio id="audio4" src="audio/audio4.mp3"></audio>
+
+    <!-- 注意这里的顺序：3 在前面，2 在后面，这样 2 弹出时才会覆盖在 3 上面 -->
+    <div id="eggContainer" onclick="closeEgg()">
+        <img id="eggImg3" src="images/photo3.jpg" alt="彩蛋图片3" class="spin-img">
+        <img id="eggImg2" src="images/photo2.jpg" alt="彩蛋图片2" class="spin-img">
+    </div>
+
+    <script>
+        function checkSecret() {
+            var genderValue = document.getElementById('genderInput').value.trim();
+            var nameValue = document.getElementById('nameInput').value.trim().toLowerCase();
+            
+            var audio1 = document.getElementById('audio1');
+            var audio2 = document.getElementById('audio2');
+            var audio3 = document.getElementById('audio3');
+            var audio4 = document.getElementById('audio4');
+            var messageBox = document.getElementById('message');
+            
+            var eggContainer = document.getElementById('eggContainer');
+            var eggImg3 = document.getElementById('eggImg3');
+            var eggImg2 = document.getElementById('eggImg2');
+
+            // 1. 初始化：清空提示，停止所有音频
+            messageBox.innerHTML = "";
+            var allAudios = [audio1, audio2, audio3, audio4];
+            allAudios.forEach(function(audio) {
+                audio.pause();
+                audio.currentTime = 0;
+                audio.onended = null; 
+            });
+
+            // 2. 初始化：重置彩蛋动画，防止多次点击不生效
+            closeEgg(); 
+
+            // 3. 逻辑判断开始 (只要满足一个条件就触发)
+            if (nameValue === "qmy") {
+                // 播放音频序列
+                audio1.play();
+                audio1.onended = function() {
+                    audio4.play(); 
+                };
+
+                // 触发按顺序弹出的视觉彩蛋
+                eggContainer.style.display = 'block';
+                
+                // 重新加上动画 class，触发 CSS 动画
+                eggImg3.classList.add('animate-img3');
+                eggImg2.classList.add('animate-img2');
+            } 
+            else if (genderValue === "男") {
+                audio2.play();
+            } 
+            else if (genderValue === "女") {
+                audio3.play();
+            }
+            else if (nameValue === "" && genderValue === "") {
+                // 两个都空着才会提示这个
+                messageBox.innerHTML = "请输入内容后再提交。";
+            } 
+        }
+
+        function closeEgg() {
+            var eggContainer = document.getElementById('eggContainer');
+            var eggImg3 = document.getElementById('eggImg3');
+            var eggImg2 = document.getElementById('eggImg2');
+            
+            eggContainer.style.display = 'none';
+            // 移除动画 class，这样下次点击才能重新触发
+            eggImg3.classList.remove('animate-img3');
+            eggImg2.classList.remove('animate-img2');
+            
+            // 强制浏览器刷新一次动画状态 (这是一个常用的小技巧)
+            void eggImg3.offsetWidth; 
+        }
+    </script>
+</body>
+</html>
